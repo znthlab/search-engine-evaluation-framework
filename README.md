@@ -1,1 +1,115 @@
-# search-engine-evaluation-framework
+# SEARCH ENGINE EVALUATION FRAMEWORK
+
+**Last Reviewed:** November 30, 2026
+
+> **Maintainer's Note:**
+> Most "private search" recommendations are marketing disguised as objective advice. They perpetuate the false premise that querying a centralized database can be made perfectly anonymous. It cannot. The act of searching inherently generates an intimate behavioral profile (query text, timestamp, originating IP, and click-through behavior). This framework is designed for users who need to understand the actual architectural trade-offs between result efficacy, index independence, and data minimization—without the marketing fluff.
+
+---
+
+## Scope and Exclusions
+
+This framework applies specifically to general-purpose web search engines evaluated through a high-privacy, operational security (OpSec) lens. The following are intentionally omitted:
+
+- **AI Chatbots and LLM Search (e.g., Perplexity, Copilot, Duck.ai):** These are telemetry honeypots by design, requiring persistent session tracking and prompt logging. Explicitly excluded.
+- **Pure Local/Desktop Search (e.g., Recoll, Everything):** Excellent for OpSec, but they do not index the live web and fall outside the scope of this evaluation.
+- **Dark Web Specific Engines:** Tools designed exclusively for .onion or I2P indexing serve a niche threat model distinct from clearnet navigation.
+
+---
+
+## Selection Methodology
+
+Solutions are evaluated on four primary criteria:
+
+1. **Index Independence vs. Meta-Search Reliance:** The most critical architectural differentiator. Vendors must either operate a truly independent web crawler, or act as a strict, verifiable proxy that aggressively strips all identifying metadata *before* querying upstream providers. Reliance on upstream APIs without robust proxying is a severe supply-chain vulnerability.
+2. **Metadata Minimization:** Strict no-logs policies. Vendors must not log IP addresses, search queries, or click-through rates, and must prohibit the sale or sharing of data with third-party brokers.
+3. **Client Integrity and Fingerprinting Resistance:** The search interface must not rely on mandatory JavaScript for core functionality. Vendors must enforce strict Content Security Policies (CSP) and Referrer-Policy: no-referrer to prevent browser fingerprinting and query leakage to destination websites.
+4. **Jurisdictional Reality:** While less critical than for VPNs (since a true no-logs architecture leaves nothing to seize), jurisdiction still matters for forward-looking compelled logging or gag orders. Preference is given to decentralized architectures or jurisdictions with strong privacy precedents.
+
+---
+
+## Tiered Provider Assessment
+
+### TIER 1: OPTIMAL BASELINE (Recommended)
+
+**1. Mojeek**
+- **Architecture:** Independent web crawler and index (MojeekBot). Based in the UK.
+- **Pros:** Does not rely on Google or Bing APIs. It is the only viable, truly independent search index in the Western world with a strict, verified no-tracking policy that has remained in place since 2006. 
+- **Cons:** UK jurisdiction (Five Eyes). The search index is smaller than mainstream alternatives, meaning obscure queries may yield fewer results.
+- **Verdict:** The best ready-to-use, independent index available. The UK jurisdiction is a theoretical risk, but their strict no-logs architecture means there is no historical data to hand over, neutralizing the practical risk.
+
+**2. Vetted Public SearXNG Instances**
+- **Architecture:** Open-source, federated meta-search engine. Actively maintained with a rolling release model.
+- **Pros:** Decentralized. A properly configured public instance strips the user's IP, User-Agent, and Referer headers before querying upstream providers, breaking the link between the user and the upstream search engine.
+- **Cons:** Requires trusting the specific instance operator. Furthermore, mainstream engines actively throttle or serve CAPTCHAs to known public SearXNG IP ranges, which can degrade reliability over time.
+- **Verdict:** The optimal choice for users who cannot self-host but require the metadata-stripping benefits of the SearXNG architecture.
+
+### TIER 2: CONDITIONAL / ADVANCED USE
+
+**1. Self-Hosted SearXNG**
+- **Architecture:** Open-source meta-search hosted on user-controlled infrastructure.
+- **Pros:** Absolute maximum control over data retention. You guarantee zero logs and no corporate entity exists to subpoena.
+- **Cons:** Naive self-hosting actively destroys query anonymity. Unless the instance is explicitly configured to route all upstream requests through Tor or a trusted, no-logs VPN, the host's IP address is exposed directly to Google or Bing. This invites IP-based throttling, blocking, and complete deanonymization to the upstream provider.
+- **Verdict:** Recommended only for advanced users who understand how to properly configure egress proxying to hide the instance's IP from upstream providers.
+
+**2. 4get**
+- **Architecture:** Lightweight, open-source meta-search proxy. Actively maintained.
+- **Pros:** Built specifically to strip metadata before querying upstream providers (including SearXNG, Mojeek, and others). No JavaScript required. No accounts. No telemetry.
+- **Cons:** As a meta-search engine, it remains vulnerable to upstream API throttling or sudden policy changes by Google or Bing.
+- **Verdict:** An excellent, zero-configuration alternative for users who must aggregate results but refuse to leak metadata to upstream providers.
+
+### TIER 3: CONSUMER PRIVACY ONLY (Not for High-Risk)
+
+**1. Brave Search**
+- **Reality:** Possesses a genuinely independent index, having severed reliance on Bing in 2023. This is a massive architectural advantage over other corporate alternatives.
+- **Caveat:** US jurisdiction (Five Eyes) and a history of default telemetry opt-ins. Only acceptable if accessed in conjunction with strict browser hardening and verified telemetry opt-outs.
+
+**2. DuckDuckGo / Startpage**
+- **Reality:** Better than Google for average consumers, but fundamentally flawed for OpSec. DuckDuckGo relies heavily on Microsoft Bing alongside its own crawler. Startpage relies entirely on Google. 
+- **Caveat:** Both are corporate entities subject to standard legal compulsion. Their reliance on upstream data monopolists, combined with recent feature creep (e.g., DuckDuckGo's AI summary features), creates an unacceptable supply-chain telemetry risk for strict anonymity.
+
+---
+
+## Notable Exclusions and Architectural Critiques
+
+The following search engines are frequently recommended in mainstream "privacy" guides but are explicitly excluded or downgraded in this framework due to fundamental architectural or operational failures:
+
+- **Qwant:** Frequently marketed as the premier "European privacy alternative." However, architectural audits confirm it still relies heavily on Microsoft Bing for the majority of its search results. Queries are still exposed to Microsoft's infrastructure, failing the index independence criterion.
+- **Swisscows & MetaGer:** Marketed as secure, privacy-focused engines (Swiss and German, respectively). However, they are merely meta-search engines that rely on third-party indexes (primarily Bing) without the rigorous, verifiable, header-stripping proxy architecture of dedicated tools like 4get or SearXNG.
+- **Ecosia:** Commendable for its environmental mission, but it relies entirely on Bing's search infrastructure. It fails the strict index independence and proxying criteria required for high-risk operational security.
+
+---
+
+## Protocol and Browser Interactions
+
+Using a privacy-focused search engine alters the threat model of the broader browsing environment in specific, often overlooked ways:
+
+1. **The Referer Header Leak:** When you click a search result, the browser typically sends the Referer header to the destination website, revealing the exact search query you used. Viable search providers must enforce Referrer-Policy: no-referrer or proxy click-throughs to prevent this metadata bleed.
+2. **JavaScript Fingerprinting:** Modern search engines increasingly rely on JavaScript for anti-bot measures that double as fingerprinting mechanisms (canvas, WebGL, audio context). Providers must offer fully functional, JS-free fallbacks. 
+3. **Tor Network Compatibility:** A true privacy search engine must be usable over the Tor network. Providers that serve aggressive, unsolvable CAPTCHAs to Tor exit nodes are functionally hostile to anonymity, regardless of their stated privacy policy.
+
+---
+
+## Deployment and Migration Considerations
+
+Transitioning to a privacy-focused search paradigm requires precise handling to avoid leaking historical behavioral profiles:
+
+- **Browser Compartmentalization:** Never use your privacy-focused search engine while logged into any mainstream accounts (e.g., Google, Facebook, Amazon) in the same browser profile. Use dedicated, isolated browser containers for sensitive searches.
+- **Pre-Deployment Validation Checklist:**
+  1. **Network Inspection:** Use browser developer tools (Network tab) to ensure no unexpected third-party requests or unproxied upstream calls are made during a search.
+  2. **Tor Compatibility Test:** Access the search engine via the Tor Browser. Perform a search and click a result. If it blocks you or serves an unsolvable CAPTCHA, abandon it.
+  3. **Header Verification:** Click a search result and inspect the outgoing request headers in DevTools. Verify the Referer header is empty or strictly limited to the base domain, not the full search query URL.
+  4. **JavaScript Fallback Test:** Disable JavaScript entirely. Load the search engine. If core functionality breaks, it fails the client integrity baseline.
+- **Query Discipline:** The most robust technical protections are defeated by operational failure. Typing your real name, home address, or highly unique identifiers into a "private" search engine creates a loggable event. Phrase queries generically when possible.
+
+---
+
+## A Final Word on Reality
+
+Threat landscapes, legal jurisdictions, and protocol limitations are constant. This guide reflects the state of the industry as of November 2026.
+
+Before migrating, operators must internalize the following:
+- **The Protocol Reality:** A search query is a direct confession of intent. Even if the provider does not log it, the upstream index provider might, and the destination website you click on will see your traffic. Operate accordingly.
+- **The Limits of Web Search:** For highly sensitive research, consider abandoning web search entirely. Downloading datasets and using local, offline search tools removes the network component from the threat model entirely.
+
+**No search engine provides complete protection.** Privacy is a continuous operational practice, not a default setting you can simply toggle on.
