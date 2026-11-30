@@ -23,7 +23,7 @@ Solutions are evaluated on four primary criteria:
 
 1. **Index Independence vs. Meta-Search Reliance:** The most critical architectural differentiator. Vendors must either operate a truly independent web crawler, or act as a strict, verifiable proxy that aggressively strips all identifying metadata *before* querying upstream providers. Reliance on upstream APIs without robust proxying is a severe supply-chain vulnerability.
 2. **Metadata Minimization:** Strict no-logs policies. Vendors must not log IP addresses, search queries, or click-through rates, and must prohibit the sale or sharing of data with third-party brokers.
-3. **Client Integrity and Fingerprinting Resistance:** The search interface must not rely on mandatory JavaScript for core functionality. Vendors must enforce strict Content Security Policies (CSP) and Referrer-Policy: no-referrer to prevent browser fingerprinting and query leakage to destination websites.
+3. **Client Integrity and Browser Engine Reality:** The search interface must not rely on mandatory JavaScript for core functionality. Vendors must enforce strict Content Security Policies (CSP) and `Referrer-Policy: no-referrer` to prevent browser fingerprinting and query leakage. Furthermore, evaluations must account for the underlying browser engine: while modern Chromium holds a structural advantage in default content sandboxing and strict site isolation, Gecko-based browsers (e.g., Firefox, LibreWolf) remain viable alternatives **if** aggressively hardened via comprehensive `user.js` configurations (e.g., disabling dangerous APIs like WebGPU/asm.js, enforcing strict Enhanced Tracking Protection, and eliminating telemetry). Evaluators should recognize the difference between vanilla Gecko browsers and purposefully hardened configurations.
 4. **Jurisdictional Reality:** While less critical than for VPNs (since a true no-logs architecture leaves nothing to seize), jurisdiction still matters for forward-looking compelled logging or gag orders. Preference is given to decentralized architectures or jurisdictions with strong privacy precedents.
 
 ---
@@ -86,7 +86,7 @@ Using a privacy-focused search engine alters the threat model of the broader bro
 
 1. **The Referer Header Leak:** When you click a search result, the browser typically sends the Referer header to the destination website, revealing the exact search query you used. Viable search providers must enforce Referrer-Policy: no-referrer or proxy click-throughs to prevent this metadata bleed.
 2. **JavaScript Fingerprinting:** Modern search engines increasingly rely on JavaScript for anti-bot measures that double as fingerprinting mechanisms (canvas, WebGL, audio context). Providers must offer fully functional, JS-free fallbacks. 
-3. **Tor Network Compatibility:** A true privacy search engine must be usable over the Tor network. Providers that serve aggressive, unsolvable CAPTCHAs to Tor exit nodes are functionally hostile to anonymity, regardless of their stated privacy policy.
+3. **Tor Network Compatibility (Contextual):** While Tor compatibility is valuable for anonymity networks, this framework does *not* penalize a clearnet search engine for blocking or serving CAPTCHAs to Tor exit nodes. Using Tor for general clearnet browsing is widely regarded as a severe security risk due to malicious exit nodes, active targeting, and browser-level exploit vulnerabilities. Clearnet search engines should be evaluated primarily on their standalone no-logs and proxying merits, independent of Tor network behavior.
 
 ---
 
