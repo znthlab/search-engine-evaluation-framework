@@ -1,6 +1,6 @@
 # SEARCH ENGINE EVALUATION FRAMEWORK
 
-**Last Reviewed:** November 30, 2026
+**Last Reviewed:** December 24, 2026
 
 > **Maintainer's Note:**
 > Most "private search" recommendations are marketing disguised as objective advice. They perpetuate the false premise that querying a centralized database can be made perfectly anonymous. It cannot. The act of searching inherently generates an intimate behavioral profile (query text, timestamp, originating IP, and click-through behavior). This framework is designed for users who need to understand the actual architectural trade-offs between result efficacy, index independence, and data minimization—without the marketing fluff.
