@@ -49,8 +49,8 @@ Solutions are evaluated on four primary criteria:
 **1. Self-Hosted SearXNG**
 - **Architecture:** Open-source meta-search hosted on user-controlled infrastructure.
 - **Pros:** Absolute maximum control over data retention. You guarantee zero logs and no corporate entity exists to subpoena.
-- **Cons:** Naive self-hosting actively destroys query anonymity. Unless the instance is explicitly configured to route all upstream requests through Tor or a trusted, no-logs VPN, the host's IP address is exposed directly to Google or Bing. This invites IP-based throttling, blocking, and complete deanonymization to the upstream provider.
-- **Verdict:** Recommended only for advanced users who understand how to properly configure egress proxying to hide the instance's IP from upstream providers.
+- **Cons:** Naive self-hosting actively destroys query anonymity. Unless the instance is explicitly configured to route all upstream requests through Tor or a trusted, no-logs VPN, the host's IP address is exposed directly to Google or Bing. Furthermore, self-hosted instances require rigorous maintenance; for example, a high-severity dependency vulnerability (CVE-2026-41066 in `lxml`) was disclosed in 2026, highlighting that unmaintained instances quickly become supply-chain liabilities.
+- **Verdict:** Recommended only for advanced users who understand how to properly configure egress proxying and maintain strict, rolling update hygiene.
 
 **2. 4get**
 - **Architecture:** Lightweight, open-source meta-search proxy. Actively maintained.
@@ -62,6 +62,7 @@ Solutions are evaluated on four primary criteria:
 
 **1. Brave Search**
 - **Reality:** Possesses a genuinely independent index, having severed reliance on Bing in 2023. This is a massive architectural advantage over other corporate alternatives.
+- **2026 Development:** In July 2026, Brave Search was added to Chrome's global default search engine list. While this signals market validation, for high-risk users, this deep integration into a major browser's default stack inherently increases the telemetry surface and supply-chain entanglement.
 - **Caveat:** US jurisdiction (Five Eyes) and a history of default telemetry opt-ins. Only acceptable if accessed in conjunction with strict browser hardening and verified telemetry opt-outs.
 
 **2. DuckDuckGo / Startpage**
